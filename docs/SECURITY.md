@@ -39,7 +39,7 @@ Bei einem Fehler stellt der Bootstrap die gesicherten Dienstdateien, Programmdat
 
 Admin-Zugriff erfordert Basic-Authentifizierung, mindestens 32 Zeichen Passwort, CSRF- und Origin-Prüfung. Fünf falsche Anmeldungen sperren nur die betroffene Client-Adresse vorübergehend. Ausschließlich bei einem Loopback-Proxy wird der letzte Eintrag von `X-Forwarded-For` als Client verwendet. Der Reverse Proxy muss die tatsächliche Client-Adresse anhängen oder den Header ersetzen; den Dashboard-Port nicht öffentlich freigeben.
 
-Pro Client gelten 240 Anfragen pro Minute und zusätzlich zwölf teure Historien-/Analyseabfragen pro Minute. Es gibt höchstens 48 gleichzeitige HTTP-Handler, 15 Sekunden Socket-Lesezeit und 16 SSE-Verbindungen. Überschreitungen erhalten 429 oder 503. Externe Skripte und Inline-JavaScript sind durch die Content Security Policy gesperrt. Der HTTP-Server meldet keine Python- oder Dashboard-Versionsnummer.
+Pro Client gelten 240 Anfragen pro Minute und zusätzlich 60 aufwendige Historien-/Analyseabfragen pro Minute. Es gibt höchstens 48 gleichzeitige HTTP-Handler, 15 Sekunden Socket-Lesezeit und 16 SSE-Verbindungen. Überschreitungen erhalten 429 oder 503. Externe Skripte und Inline-JavaScript sind durch die Content Security Policy gesperrt. Der HTTP-Server meldet keine Python- oder Dashboard-Versionsnummer.
 
 Root-Helfer prüfen Eigentümer und Schreibrechte sämtlicher Pfadkomponenten. Archive werden vor dem ersten Entpacken vollständig auf Pfade, Größe, Duplikate und Dateitypen geprüft. Links und Spezialdateien werden abgelehnt. Anwendungstests und Core-Versionsabfragen laufen unprivilegiert. Dashboard-Updates ersetzen einen geschützten Programmbaum und rollen bei fehlgeschlagener Funktionsprüfung zurück; Root importiert dabei keinen Dashboard-Code. Core-Uploads werden ohne Symlink-Folgen in einen geschützten Bereich kopiert und benötigen weiterhin gültige GPG-Signaturen und SHA-256.
 
@@ -50,3 +50,5 @@ Regressionstests prüfen Archivangriffe, fremde Updatequellen, Redirects, getren
 GitHub schützt `main` durch erfolgreiche CI-Prüfungen; Secret Scanning, Push Protection und Dependabot sind aktiviert. Neue Funktionen werden eigenständig entwickelt. Hinweise auf Sicherheitsprobleme ohne Zugangsdaten an hb@308-arms.de melden.
 
 Ab 1.26 ergänzt derselbe Bootstrap bei Bedarf auch die Lesemethode `getaddrmaninfo` für die Adressbestandsanzeige. Vorhandene Zugangsdaten bleiben erhalten; nur eine geänderte Freigabe erfordert einen Core-Neustart.
+
+Ab 1.27.1 nennt HTTP 429 die verbleibende Zeit des Abfragefensters als `Retry-After`. Öffentliche Browser-Leseabfragen wiederholen sich nach dieser Zeit einmal (bis zu 60 Sekunden) und zeigen eine Pausenmeldung. Der Gateway erhält die Ratenbegrenzung entfernter Collectors. Administrative Abfragen und Änderungen werden nicht wiederholt. Verspätete Historien- und Analyseantworten überschreiben keine neuere Zeitraumwahl.

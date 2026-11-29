@@ -39,7 +39,7 @@ On failure bootstrap restores saved service files, code, state and ownership, an
 
 Administration requires Basic authentication, a password of at least 32 characters, CSRF and Origin checks. Five incorrect logins temporarily lock only that client address. Only a loopback proxy may supply the last `X-Forwarded-For` address as the client identity. The reverse proxy must append the real client address or replace this header; never publish the dashboard port directly.
 
-Each client is limited to 240 requests per minute and an additional twelve expensive history/analysis requests per minute. There are at most 48 concurrent HTTP handlers, a 15-second socket read timeout and 16 SSE connections. Excess requests receive 429 or 503. Content Security Policy blocks third-party scripts and inline JavaScript. HTTP server headers no longer disclose Python or dashboard versions.
+Each client is limited to 240 requests per minute and an additional 60 expensive history/analysis requests per minute. There are at most 48 concurrent HTTP handlers, a 15-second socket read timeout and 16 SSE connections. Excess requests receive 429 or 503. Content Security Policy blocks third-party scripts and inline JavaScript. HTTP server headers no longer disclose Python or dashboard versions.
 
 Root helpers validate ownership and write permissions for every path component. All archive members are checked for paths, size, duplicates and file types before extraction starts. Links and special files are rejected. Application tests and Core version checks run without root privileges. Dashboard updates replace a protected code tree and roll back if the health check fails; root never imports dashboard code. Core uploads are copied without following symlinks into protected storage and still require valid GPG signatures and SHA-256.
 
@@ -50,3 +50,5 @@ Regression tests cover archive attacks, untrusted update sources, redirects, iso
 GitHub protects `main` with required successful CI checks; Secret Scanning, Push Protection and Dependabot are enabled. Features are developed independently. Report security concerns without credentials to hb@308-arms.de.
 
 Since 1.26 the same bootstrap also adds read-only `getaddrmaninfo` when needed for address inventory. Existing credentials are preserved; only changed permissions require a Core restart.
+
+Since 1.27.1, HTTP 429 responses include the remaining window as `Retry-After`. Public browser reads retry once after that delay (up to 60 seconds) and display a pause notice. Remote collector throttling is preserved by the gateway. Administrative requests and mutations are not retried. Delayed history and analysis responses cannot overwrite a newer range selection.

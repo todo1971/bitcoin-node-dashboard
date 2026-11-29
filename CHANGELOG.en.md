@@ -4,6 +4,13 @@
 
 All significant project changes are recorded here.
 
+## 1.27.1 – 2026-11-29
+
+- Allow normal range and node navigation within the expensive-read budget. Concurrent requests could previously leave history views empty.
+- Return the remaining retry delay with HTTP 429 and retry public browser reads once, with a translated pause notice.
+- Preserve throttling status and delay from remote collectors, and discard delayed responses from earlier range selections.
+- Add regression coverage for rate limits, retries and range changes.
+
 ## 1.27.0 – 2026-11-26
 
 - Display multiple nodes through a node selector, with independent collectors and SQLite histories on each server.

@@ -15,9 +15,15 @@ import app
 class CollectorHandler(BaseHTTPRequestHandler):
     calls = []
     redirect = False
+    rate_limited = False
 
     def do_GET(self):
         self.calls.append((self.path, dict(self.headers)))
+        if self.rate_limited:
+            self.send_response(429)
+            self.send_header("Retry-After", "7")
+            self.end_headers()
+            return
         if self.redirect:
             self.send_response(302)
             self.send_header("Location", "http://192.0.2.1/")
@@ -43,6 +49,7 @@ class NodeGatewayTests(unittest.TestCase):
         self.rate_limit.start()
         CollectorHandler.calls = []
         CollectorHandler.redirect = False
+        CollectorHandler.rate_limited = False
         self.collector = ThreadingHTTPServer(("127.0.0.1", 0), CollectorHandler)
         self.gateway = app.DashboardHTTPServer(("127.0.0.1", 0), app.Handler)
         for server in (self.collector, self.gateway):
@@ -68,6 +75,7 @@ class NodeGatewayTests(unittest.TestCase):
         try:
             connection.request(method, path, headers={"Authorization": "secret", "Cookie": "private=value"})
             response = connection.getresponse()
+            self.last_headers = dict(response.getheaders())
             return response.status, response.read()
         finally:
             connection.close()
@@ -117,6 +125,11 @@ class NodeGatewayTests(unittest.TestCase):
         CollectorHandler.redirect = True
         self.assertEqual(self.request("/api/nodes/other/dashboard")[0], 503)
         self.assertEqual(len(CollectorHandler.calls), 1)
+
+    def test_collector_throttle_preserves_status_and_retry_delay(self):
+        CollectorHandler.rate_limited = True
+        self.assertEqual(self.request("/api/nodes/other/history")[0], 429)
+        self.assertEqual(self.last_headers.get("Retry-After"), "7")
 
 
 if __name__ == "__main__":

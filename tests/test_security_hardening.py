@@ -92,12 +92,39 @@ class RequestSecurityTests(unittest.TestCase):
 
     def test_request_budgets_expire_and_keep_clients_separate(self):
         with patch.object(app.time,"monotonic",return_value=100):
-            self.assertTrue(all(app.allow_request("one","/api/traffic") for _ in range(12)))
+            self.assertTrue(all(app.allow_request("one","/api/traffic") for _ in range(60)))
             self.assertFalse(app.allow_request("one","/api/traffic"))
             self.assertTrue(app.allow_request("two","/api/traffic"))
             self.assertTrue(app.allow_request("one","/"))
         with patch.object(app.time,"monotonic",return_value=161):
             self.assertTrue(app.allow_request("one","/api/traffic"))
+
+    def test_normal_range_navigation_fits_budget_and_global_limit_remains(self):
+        endpoints = ("history", "analytics", "chain-tips", "traffic", "protocol-history")
+        with patch.object(app.time, "monotonic", return_value=100):
+            for _ in range(7):
+                for endpoint in endpoints:
+                    self.assertTrue(app.allow_request("browser", "/api/" + endpoint))
+            for endpoint in endpoints:
+                self.assertTrue(app.allow_request("browser", "/api/nodes/ovh/" + endpoint))
+            self.assertTrue(all(app.allow_request("limited", "/api/dashboard") for _ in range(240)))
+            self.assertFalse(app.allow_request("limited", "/api/dashboard"))
+
+    def test_rate_limit_response_explains_when_to_retry(self):
+        app._request_limits["127.0.0.1"] = (app.time.monotonic(), 240, 60)
+        server = app.DashboardHTTPServer(("127.0.0.1", 0), app.Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with self.assertRaises(urllib.error.HTTPError) as blocked:
+                urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}/api/history")
+            self.assertEqual(blocked.exception.code, 429)
+            self.assertTrue(1 <= int(blocked.exception.headers["Retry-After"]) <= 60)
+            blocked.exception.close()
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join()
 
     def test_thread_limit_and_recovery_and_script_policy(self):
         server=app.DashboardHTTPServer(("127.0.0.1",0),app.Handler)
