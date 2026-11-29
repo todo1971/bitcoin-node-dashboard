@@ -377,5 +377,6 @@
   "Letzte Messung": "Last measurement",
   "Bekannt sind gespeicherte P2P-Adressen, keine eindeutigen Node-IDs. Ein Node kann mehrere Adressen haben; Verbindungen sind keine zusätzliche Adressgruppe.": "Known means stored P2P addresses, not unique node IDs. One node can have multiple addresses; connections are not an additional address group.",
   "New enthält Adresskandidaten. Tried bedeutet früher erfolgreich verbunden, nicht aktuell erreichbar.": "New contains address candidates. Tried means successfully connected in the past, not currently reachable.",
-  "Getrennte Diagrammskalen. Je Zeitabschnitt wird der Mittelwert der Messungen gezeigt; fehlende Werte bleiben unbekannt. Zeitraumwahl unter Historie.": "Separate chart scales. Each interval shows the mean of recorded samples; missing values remain unknown. Select the range under History."
+  "Getrennte Diagrammskalen. Je Zeitabschnitt wird der Mittelwert der Messungen gezeigt; fehlende Werte bleiben unbekannt. Zeitraumwahl unter Historie.": "Separate chart scales. Each interval shows the mean of recorded samples; missing values remain unknown. Select the range under History.",
+  "Kurze Abfragepause. Die Daten werden automatisch erneut geladen.": "Brief request pause. The data will reload automatically."
 }

@@ -377,5 +377,6 @@
   "Letzte Messung": "Última medição",
   "Bekannt sind gespeicherte P2P-Adressen, keine eindeutigen Node-IDs. Ein Node kann mehrere Adressen haben; Verbindungen sind keine zusätzliche Adressgruppe.": "Conhecidos são endereços P2P armazenados, não IDs únicos de nós. Um nó pode ter vários endereços; conexões não são um grupo adicional de endereços.",
   "New enthält Adresskandidaten. Tried bedeutet früher erfolgreich verbunden, nicht aktuell erreichbar.": "New contém endereços candidatos. Tried indica conexão bem-sucedida no passado, não acessibilidade atual.",
-  "Getrennte Diagrammskalen. Je Zeitabschnitt wird der Mittelwert der Messungen gezeigt; fehlende Werte bleiben unbekannt. Zeitraumwahl unter Historie.": "Escalas separadas. Cada intervalo mostra a média das amostras; valores ausentes permanecem desconhecidos. Selecione o período em Histórico."
+  "Getrennte Diagrammskalen. Je Zeitabschnitt wird der Mittelwert der Messungen gezeigt; fehlende Werte bleiben unbekannt. Zeitraumwahl unter Historie.": "Escalas separadas. Cada intervalo mostra a média das amostras; valores ausentes permanecem desconhecidos. Selecione o período em Histórico.",
+  "Kurze Abfragepause. Die Daten werden automatisch erneut geladen.": "Breve pausa nas consultas. Os dados serão recarregados automaticamente."
 }

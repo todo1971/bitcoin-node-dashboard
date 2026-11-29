@@ -377,5 +377,6 @@
   "Letzte Messung": "上次测量",
   "Bekannt sind gespeicherte P2P-Adressen, keine eindeutigen Node-IDs. Ein Node kann mehrere Adressen haben; Verbindungen sind keine zusätzliche Adressgruppe.": "已知表示已存储的 P2P 地址，而非唯一节点标识。一个节点可以有多个地址；连接数不是另一组地址。",
   "New enthält Adresskandidaten. Tried bedeutet früher erfolgreich verbunden, nicht aktuell erreichbar.": "New 包含候选地址。Tried 表示过去曾成功连接，不代表当前可达。",
-  "Getrennte Diagrammskalen. Je Zeitabschnitt wird der Mittelwert der Messungen gezeigt; fehlende Werte bleiben unbekannt. Zeitraumwahl unter Historie.": "图表使用独立刻度。每个时段显示采样均值，缺失值保持未知。请在历史页面选择时间范围。"
+  "Getrennte Diagrammskalen. Je Zeitabschnitt wird der Mittelwert der Messungen gezeigt; fehlende Werte bleiben unbekannt. Zeitraumwahl unter Historie.": "图表使用独立刻度。每个时段显示采样均值，缺失值保持未知。请在历史页面选择时间范围。",
+  "Kurze Abfragepause. Die Daten werden automatisch erneut geladen.": "查询暂时暂停，数据将自动重新加载。"
 }

@@ -16,6 +16,7 @@ provides a separately identified external directory status, not our own live por
 
 ## Features
 
+- Automatic retry of public read requests after a rate-limit pause, with a visible status notice
 - [Multiple nodes](docs/en/MULTI_NODE.md) with a node selector, independent SQLite histories and encrypted collector connections
 - Known P2P addresses (New/Tried) and active connections as bars and separately scaled histories; addresses are not treated as unique nodes
 - P2P message traffic, confirmed fee bands and full block utilization with history and explanatory notes ([details](docs/en/NODE_INSIGHTS.md))

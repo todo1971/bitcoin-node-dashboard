@@ -4,6 +4,13 @@ Deutsch | [English](CHANGELOG.en.md)
 
 Alle wesentlichen Änderungen dieses Projekts werden hier dokumentiert.
 
+## 1.27.1 – 2026-11-29
+
+- Die Grenze für aufwendige Leseabfragen an normale Zeitraum- und Node-Wechsel anpassen. Bisher konnten mehrere gleichzeitige Abfragen die Historienansicht leeren.
+- Bei HTTP 429 die verbleibende Wartezeit liefern und öffentliche Browser-Leseabfragen einmal automatisch wiederholen. Eine übersetzte Statusmeldung erklärt die Pause.
+- Wartezeit und Status bei entfernten Collectors erhalten; verspätete Antworten früherer Zeitraumwechsel verwerfen.
+- Ratenbegrenzung, Wiederholung und Zeitraumwechsel mit gezielten Regressionsprüfungen absichern.
+
 ## 1.27.0 – 2026-11-26
 
 - Mehrere Nodes über eine Node-Auswahl anzeigen, mit eigenen Collectors und SQLite-Historien auf jedem Server.

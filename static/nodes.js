@@ -14,7 +14,45 @@
     }
     return value;
   }
-  window.fetch = (input, options) => originalFetch(nodeURL(input), options);
+  let waitingRequests = 0;
+  function retryNotice() {
+    const notice = document.getElementById('requestStatus');
+    if (notice) notice.hidden = waitingRequests === 0;
+  }
+  function waitForRetry(seconds, signal) {
+    return new Promise((resolve, reject) => {
+      const abort = () => {
+        clearTimeout(timer);
+        signal?.removeEventListener('abort', abort);
+        reject(signal.reason || new DOMException('Aborted', 'AbortError'));
+      };
+      const timer = setTimeout(() => {
+        signal?.removeEventListener('abort', abort);
+        resolve();
+      }, seconds * 1000);
+      if (signal?.aborted) abort();
+      else signal?.addEventListener('abort', abort, {once:true});
+    });
+  }
+  window.fetch = async (input, options) => {
+    const url = nodeURL(input);
+    const response = await originalFetch(url, options);
+    const publicRead = typeof input === 'string' && input.startsWith('/api/') &&
+      !input.startsWith('/api/admin/') && (options?.method || 'GET').toUpperCase() === 'GET';
+    if (!publicRead || response.status !== 429) return response;
+    const header = Number(response.headers.get('Retry-After') || 60);
+    const seconds = Number.isFinite(header) ? Math.min(60, Math.max(1, header)) : 60;
+    waitingRequests++;
+    retryNotice();
+    try {
+      await response.body?.cancel();
+      await waitForRetry(seconds, options?.signal);
+      return await originalFetch(url, options);
+    } finally {
+      waitingRequests--;
+      retryNotice();
+    }
+  };
   if (window.EventSource) {
     const OriginalEventSource = window.EventSource;
     window.EventSource = class extends OriginalEventSource {

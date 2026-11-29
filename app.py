@@ -38,7 +38,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
 APP_DIR = Path(__file__).resolve().parent
-__version__ = "1.27.0"
+__version__ = "1.27.1"
 STARTED_AT = int(time.time())
 STATIC_DIR = APP_DIR / "static"
 NODES_FILE = os.getenv("DASHBOARD_NODES_FILE", "/etc/bitcoin-dashboard/nodes.json")
@@ -2430,7 +2430,7 @@ def allow_request(client_id: str, path: str) -> bool:
         if client_id not in _request_limits and len(_request_limits) >= 2048:
             return False
         start, count, costly = _request_limits.get(client_id, (now, 0, 0))
-        if count >= 240 or heavy and costly >= 12:
+        if count >= 240 or heavy and costly >= 60:
             return False
         _request_limits[client_id] = (start, count + 1, costly + int(heavy))
         return True
@@ -2985,10 +2985,17 @@ class Handler(BaseHTTPRequestHandler):
                     json.loads(body)
                     self.send_bytes(body, "application/json; charset=utf-8")
         except (OSError, ValueError, urllib.error.URLError) as exc:
+            retry_after = None
             if isinstance(exc, urllib.error.HTTPError):
+                if exc.code == 429:
+                    header = exc.headers.get("Retry-After", "60")
+                    retry_after = min(60, max(1, int(header))) if re.fullmatch(r"[0-9]{1,3}", header) else 60
                 exc.close()
             if not started:
-                self.send_bytes(b'{"error":"Selected node unavailable"}', "application/json", 503)
+                if retry_after is not None:
+                    self.send_bytes(b'{"error":"Request rate exceeded"}', "application/json", 429, retry_after=retry_after)
+                else:
+                    self.send_bytes(b'{"error":"Selected node unavailable"}', "application/json", 503)
         finally:
             if streaming:
                 self.close_connection = True
@@ -2998,7 +3005,10 @@ class Handler(BaseHTTPRequestHandler):
         client = request_client_id(self.client_address[0], self.headers)
         if allow_request(client, urlparse(self.path).path):
             return True
-        self.send_bytes(b'{"error":"Request rate exceeded"}', "application/json", 429)
+        with _request_limits_lock:
+            start = _request_limits.get(client, (time.monotonic(), 0, 0))[0]
+        retry_after = max(1, math.ceil(60 - (time.monotonic() - start)))
+        self.send_bytes(b'{"error":"Request rate exceeded"}', "application/json", 429, retry_after=retry_after)
         self.close_connection = True
         return False
 
@@ -3034,11 +3044,13 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
             _sse_slots.release()
 
-    def send_bytes(self, body: bytes, content_type: str, status: int = 200) -> None:
+    def send_bytes(self, body: bytes, content_type: str, status: int = 200, *, retry_after: int | None = None) -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        if retry_after is not None:
+            self.send_header("Retry-After", str(retry_after))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")

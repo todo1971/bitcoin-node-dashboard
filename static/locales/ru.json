@@ -377,5 +377,6 @@
   "Letzte Messung": "Последнее измерение",
   "Bekannt sind gespeicherte P2P-Adressen, keine eindeutigen Node-IDs. Ein Node kann mehrere Adressen haben; Verbindungen sind keine zusätzliche Adressgruppe.": "Известными считаются сохранённые P2P-адреса, а не уникальные ID узлов. У одного узла может быть несколько адресов; соединения не являются дополнительной группой адресов.",
   "New enthält Adresskandidaten. Tried bedeutet früher erfolgreich verbunden, nicht aktuell erreichbar.": "New содержит адреса-кандидаты. Tried означает успешное соединение в прошлом, а не доступность сейчас.",
-  "Getrennte Diagrammskalen. Je Zeitabschnitt wird der Mittelwert der Messungen gezeigt; fehlende Werte bleiben unbekannt. Zeitraumwahl unter Historie.": "У графиков разные шкалы. Для каждого интервала показано среднее по измерениям; пропуски остаются неизвестными. Период выбирается в разделе истории."
+  "Getrennte Diagrammskalen. Je Zeitabschnitt wird der Mittelwert der Messungen gezeigt; fehlende Werte bleiben unbekannt. Zeitraumwahl unter Historie.": "У графиков разные шкалы. Для каждого интервала показано среднее по измерениям; пропуски остаются неизвестными. Период выбирается в разделе истории.",
+  "Kurze Abfragepause. Die Daten werden automatisch erneut geladen.": "Короткая пауза запросов. Данные загрузятся повторно автоматически."
 }
